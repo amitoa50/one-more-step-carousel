@@ -110,8 +110,8 @@ try {
   console.log('preview: ' + page);
 } catch (e) { console.error('STOP: ' + e.message); process.exitCode = 1; }
 finally {
-  await send('Browser.close').catch(() => {}); ws.close();
+  await Promise.race([send('Browser.close').catch(() => {}), new Promise(r => { ws.onclose = r; setTimeout(r, 2000); })]); ws.close();   // Chrome often closes without answering
   await new Promise(r => { if (proc.exitCode !== null) r(); else { proc.once('exit', r); setTimeout(r, 4000); } });
-  try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
+  for (let i = 0; i < 12 && fs.existsSync(profile); i++) { try { fs.rmSync(profile, { recursive: true, force: true }); } catch { await new Promise(r => setTimeout(r, 400)); } }   // Chrome lets go of its files a moment later
 }
-if (bad) process.exitCode = 2;
+process.exit(bad ? 2 : process.exitCode || 0);   // no waiting for leftover timers
