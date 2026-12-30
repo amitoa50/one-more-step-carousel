@@ -1,0 +1,19 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>תצוגת קרוסלות</title><style>
+*{box-sizing:border-box;margin:0}body{background:#fff;color:#111;font:500 16px system-ui,sans-serif;padding:24px 16px 60px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:44px 28px;max-width:1240px;margin:auto}
+h2{font-size:18px;margin-bottom:10px}.v{position:relative;aspect-ratio:4/5;overflow:hidden;background:#ddd;touch-action:pan-y;cursor:grab;user-select:none}
+.r{position:absolute;inset:0;display:flex;transition:transform .28s ease-out}.r.fast{transition:none}.r>*{flex:0 0 100%;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.d{display:flex;justify-content:center;padding:14px 0;touch-action:none;cursor:pointer}.d i{padding:6px 5px}.d i:before{content:"";display:block;width:9px;height:9px;border-radius:50%;background:#c4c8d0}.d i.on:before{background:#0a84ff}
+p{color:#555;text-align:center;margin:0 auto 28px;max-width:60ch;line-height:1.5}button{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border:0;border-radius:50%;background:#fffc;font-size:20px;cursor:pointer;z-index:2;direction:ltr}
+</style></head><body><p>החליקו על התמונה, או גררו אצבע על הנקודות שמתחתיה, כמו באינסטגרם.</p><main></main><script>
+const D=/*DATA*/[];
+for(const c of D){const el=document.createElement('section'),dir=c.back?-1:1;let n=0;
+el.innerHTML=`<h2></h2><div class="v"><div class="r" style="direction:${c.back?'rtl':'ltr'}">${c.slides.map(s=>s.v?`<video src="${s.v}" muted loop playsinline preload="auto"></video>`:`<img src="${s.i}" alt="" draggable="false">`).join('')}</div><button data-s="1" style="${c.back?'left':'right'}:8px" aria-label="הבא">${c.back?'‹':'›'}</button><button data-s="-1" style="${c.back?'right':'left'}:8px" aria-label="הקודם">${c.back?'›':'‹'}</button></div><div class="d" style="direction:${c.back?'rtl':'ltr'}">${c.slides.map(()=>'<i></i>').join('')}</div>`;
+el.querySelector('h2').textContent=c.label;document.querySelector('main').append(el);
+const r=el.querySelector('.r'),v=el.querySelector('.v'),d=el.querySelector('.d'),k=c.slides.length;
+const go=(m,fast)=>{m=Math.max(0,Math.min(k-1,m));const ch=m!==n;n=m;r.classList.toggle('fast',!!fast);r.style.transform=`translateX(${-100*n*dir}%)`;[...d.children].forEach((x,i)=>x.classList.toggle('on',i===n));[...r.children].forEach((x,i)=>{if(x.tagName==='VIDEO'){if(i===n){if(ch)x.currentTime=0;x.play().catch(()=>{})}else x.pause()}})};go(0);
+el.querySelectorAll('button').forEach(b=>b.onclick=()=>go(n+ +b.dataset.s));
+let x0=null;v.onpointerdown=e=>{if(e.target.tagName!=='BUTTON')x0=e.clientX};window.addEventListener('pointerup',e=>{if(x0===null)return;const m=(e.clientX-x0)*dir;x0=null;if(Math.abs(m)>30)go(n+(m<0?1:-1))});
+const scrub=e=>{const b=d.getBoundingClientRect(),a=d.children[0].getBoundingClientRect(),z=d.children[k-1].getBoundingClientRect(),s=a.left+a.width/2,f=z.left+z.width/2;go(Math.round((e.clientX-s)/((f-s)||1)*(k-1)),true)};
+d.onpointerdown=e=>{d.setPointerCapture(e.pointerId);scrub(e)};d.onpointermove=e=>{if(e.buttons||e.pointerType==='touch')scrub(e)};}
+</script></body></html>
